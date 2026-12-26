@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Smart Study Companion</title>
+<meta name="claude:search" content="A study productivity app for Tamil Nadu State Board Class 12 Physics, Chemistry and Maths. It has a Pomodoro focus timer, daily planner, Physics unit tracker, distraction log, exhaustion recovery tips and weekly report. Clean card layout with light and dark modes.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#4f46e5">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--bg:#f3f4fb;--card:#fff;--tx:#171a2b;--mut:#60657f;--line:#e2e4f0;--blue:#2563eb;--pur:#7c3aed;--soft:#eceafd;--ok:#16a34a;--warn:#b45309;--g:linear-gradient(120deg,var(--blue),var(--pur))}
+:root[data-theme=dark]{--bg:#0d0f1a;--card:#171a2b;--tx:#eceefb;--mut:#a0a5c3;--line:#2b2f47;--soft:#252143;--ok:#4ade80;--warn:#fbbf24}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:17px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+h1{font-size:1.6rem;margin:0 0 14px}h2{font-size:1.15rem;margin:0 0 10px}p{margin:6px 0}
+button,input,select,textarea,.btn{font:inherit;color:inherit;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:10px 14px;min-height:46px}
+button,.btn{cursor:pointer;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:transform .12s}button:active,.btn:active{transform:scale(.97)}
+.pri{background:var(--g);border:0;color:#fff}.sm{min-height:38px;padding:6px 11px;font-size:.88rem}
+input,select,textarea{width:100%}input[type=checkbox]{width:24px;height:24px;min-height:0;flex:none;accent-color:var(--pur)}
+label.f{display:block;font-size:.85rem;color:var(--mut)}label.f>*{margin-top:4px;color:var(--tx)}
+</style>
+</head>
+<body>
+<style>
+#nav{position:fixed;z-index:5;background:var(--card);display:flex;gap:4px;left:0;top:0;bottom:0;width:232px;flex-direction:column;padding:18px 12px;border-right:1px solid var(--line)}
+#nav a{display:flex;gap:10px;align-items:center;padding:11px 12px;border-radius:12px;color:var(--tx);text-decoration:none;font-weight:600}#nav a.on{background:var(--g);color:#fff}
+#nav .brand{font-weight:800;padding:0 12px 14px}#more{display:none}
+main{margin-left:232px;padding:24px;max-width:1200px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));margin-bottom:14px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;min-width:0;margin-bottom:14px}.grid>.card{margin:0}
+.hero{background:var(--g);color:#fff;border:0}.hero p{opacity:.95}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:14px}.stats div{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px}.stats b{display:block;font-size:1.6rem}.stats span,.mut{color:var(--mut);font-size:.88rem}
+.bar{height:11px;background:var(--soft);border-radius:9px;overflow:hidden;margin:5px 0 10px}.bar i{display:block;height:100%;background:var(--g);transition:width .5s}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.between{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.item{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);align-items:flex-start}.item:last-child{border:0}.item>.grow{flex:1;min-width:0;overflow-wrap:anywhere}.done .grow>b{text-decoration:line-through;opacity:.55}
+.note{background:var(--soft);border-radius:14px;padding:12px 14px;margin:8px 0}
+.form{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));align-items:end}
+#clockface{font-size:clamp(3.5rem,18vw,6.5rem);font-weight:800;text-align:center;font-variant-numeric:tabular-nums;line-height:1.1;margin:8px 0}
+.ring{text-align:center}.ring .row{justify-content:center}
+.chart{display:flex;align-items:flex-end;gap:8px;height:170px}.chart div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;font-size:.75rem;color:var(--mut)}.chart i{width:100%;background:var(--g);border-radius:8px 8px 0 0;min-height:2px}
+details{border-bottom:1px solid var(--line);padding:8px 0}summary{cursor:pointer;font-weight:600;padding:6px 0}
+.check{display:flex;gap:12px;align-items:center;padding:9px 0;cursor:pointer}
+dialog{border:1px solid var(--line);border-radius:20px;background:var(--card);color:var(--tx);max-width:min(520px,94vw);width:100%;padding:20px}dialog::backdrop{background:#0009}
+#toast{position:fixed;z-index:20;left:50%;transform:translateX(-50%);bottom:90px;background:var(--tx);color:var(--bg);padding:12px 18px;border-radius:14px;width:max-content;max-width:92vw;display:none}
+.conf{position:fixed;top:-20px;z-index:30;width:10px;height:14px;pointer-events:none;animation:fall 2.4s linear forwards}@keyframes fall{to{transform:translateY(105vh) rotate(720deg)}}
+main>*{animation:in .25s ease}@keyframes in{from{opacity:0;transform:translateY(6px)}}
+@media(max-width:820px){
+#nav{top:auto;width:auto;right:0;flex-direction:row;border:0;border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+#nav .brand{display:none}#nav a,#more{flex:1;flex-direction:column;gap:0;padding:5px 2px;font-size:.72rem;min-width:0;justify-content:center;text-align:center}
+#more{display:flex;border:0;background:none;min-height:0}
+#nav a.x{display:none}#nav.open{flex-wrap:wrap}#nav.open a.x{display:flex;flex:0 0 24%}#nav.open a.x{order:-1}
+main{margin:0;padding:16px 12px 110px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<nav id="nav"></nav>
+<main id="main"></main>
+<dialog id="dlg"></dialog>
+<div id="toast" role="status"></div>
+<script>
+'use strict';
+const KEY='ssc-v1';
+const PAGES=[['home','🏠','Dashboard','Home'],['planner','🗓️','Study Planner','Planner'],['timer','⏱️','Focus Timer','Timer'],['physics','⚛️','Physics Prep','Physics'],['distraction','🎯','Distraction Manager','Distracted'],['rest','🔋','Exhaustion Recovery','Exhausted'],['report','📊','Progress Report','Report'],['prefs','⚙️','Settings','Settings']];
+const SUBJECTS=['Physics','Chemistry','Mathematics'];
+const UNITS={
+Physics:['Electrostatics','Current Electricity','Magnetism and Magnetic Effects of Electric Current','Electromagnetic Induction and Alternating Current','Electromagnetic Waves','Ray Optics','Wave Optics','Dual Nature of Radiation and Matter','Atomic and Nuclear Physics','Electronics and Communication','Recent Developments in Physics'],
+Chemistry:['Metallurgy','p-Block Elements I','p-Block Elements II','Transition and Inner Transition Elements','Coordination Chemistry','Solid State','Chemical Kinetics','Ionic Equilibrium','Electrochemistry','Surface Chemistry','Hydroxy Compounds and Ethers','Carbonyl Compounds and Carboxylic Acids','Organic Nitrogen Compounds','Biomolecules','Chemistry in Everyday Life'],
+Mathematics:['Applications of Matrices and Determinants','Complex Numbers','Theory of Equations','Inverse Trigonometric Functions','Two Dimensional Analytical Geometry II','Applications of Vector Algebra','Applications of Differential Calculus','Differentials and Partial Derivatives','Applications of Integration','Ordinary Differential Equations','Probability Distributions','Discrete Mathematics']};
+const SECTIONS=['One-mark MCQs','Two-mark questions','Three-mark questions','Five-mark questions','Important derivations','Numerical problems','Formula revision','Textbook exercises'];
+const METHODS=[['Active Recall','Close the textbook and recall what you studied. Say or write it, then check what you missed.'],['Teach Yourself','Pretend to teach the topic to another student. Where you get stuck is what to re-read.'],['Question Method','Turn each textbook paragraph into a question, then answer it.'],['Written Practice','Write derivations without looking at the answer. Compare line by line afterwards.'],['Small Rewards','Finish a target, then enjoy 10 minutes of entertainment with a timer running.']];
+const CATS=['Phone / YouTube / Instagram','Personal thoughts and daydreaming','Games and entertainment','Noise and people','Other distractions'];
+const QUOTES=["You don't have to feel motivated to start studying.","Start studying to develop motivation.","Don't aim to study for five hours. Aim to study for the next 25 minutes.","Consistency is more important than the number of hours.","Thirty minutes of focused studying is better than three hours of distracted studying.","One derivation written today is one less to fear in the exam.","A missed day is not a failed plan. Begin again with one small target.","Open the book first. The rest gets easier."];
+const COND={'Sleepy':['Take a 15–20 minute nap if it is daytime and there is time. Set an alarm. If it is already night, go to bed instead.',20],'Bored':['Switch to another subject. Try Maths problems or a Chemistry reaction for one session.',0],'Heavy head':['Take a proper break away from books and screens. Drink water and sit somewhere with fresh air. If headaches keep coming back, tell a parent and see a doctor.',15],'Unable to understand':['Read a simpler explanation first: the chapter summary, a solved example, or ask a teacher or friend. Then return to the textbook paragraph.',0],'Mentally exhausted':['Stop intensive studying for now and rest. Stopping is part of the plan. If you feel this way most days, talk to a parent or teacher you trust.',30],'Physically tired':['Walk for a few minutes, stretch your neck, shoulders and back, and drink a glass of water.',10]};
+const PLAN=[['Physics concepts','Physics',25],['Break','',5],['Physics derivations','Physics',25],['Break','',5],['Mathematics problems','Mathematics',25],['Rest','',15],['Chemistry','Chemistry',25],['Break','',5],['Revision','Physics',20]];
+const ROUTINE=['Keep the phone away from the study table (if this app is on your phone, turn on Do Not Disturb).','Clean the study table.','Take a glass of water.','Open the textbook to the required page.','Write one small and achievable study target.'];
+
+const DEF={settings:{name:'',theme:'',focus:25,short:5,long:15,every:4,goal:120,weekGoal:720,sound:true,start:'17:30',schoolStart:'08:45',schoolEnd:'16:15',exam:'',remind:true},tasks:[],logs:[],distractions:[],units:{},methods:{},routine:{date:'',at:0,ticks:[],target:''},last:'',timer:{phase:'focus',running:false,left:1500,total:1500,endAt:0,subject:'Physics',cycle:0,credited:0},reward:0,notified:{}};
+let S;
+const clone=o=>JSON.parse(JSON.stringify(o));
+function load(){let d={};try{d=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}S=Object.assign(clone(DEF),d);S.settings=Object.assign(clone(DEF.settings),d.settings);S.timer=Object.assign(clone(DEF.timer),d.timer)}
+let saveFail=false;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){if(!saveFail){saveFail=true;toast('This browser is not allowing saving. Progress will be lost on refresh.')}}}
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const dk=(d=new Date())=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const addDays=(k,n)=>{const d=new Date(k+'T12:00');d.setDate(d.getDate()+n);return dk(d)};
+const fmt=s=>{const m=Math.round(s/60);return m<60?m+' min':Math.floor(m/60)+' h '+(m%60)+' min'};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const pct=(a,b)=>b?Math.min(100,Math.round(a/b*100)):0;
+const bar=p=>`<div class="bar" role="progressbar" aria-valuenow="${p}" aria-valuemin="0" aria-valuemax="100"><i style="width:${p}%"></i></div>`;
+const opts=(a,v)=>a.map(x=>`<option ${x===v?'selected':''}>${esc(x)}</option>`).join('');
+const nice=k=>new Date(k+'T12:00').toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'});
+
+const secOn=k=>S.logs.filter(l=>l.date===k).reduce((a,l)=>a+l.sec,0);
+const sessions=(k)=>S.logs.filter(l=>l.done&&(!k||l.date===k)).length;
+const active=k=>sessions(k)>0;
+function streak(){let k=dk(),n=0;if(!active(k))k=addDays(k,-1);while(active(k)){n++;k=addDays(k,-1)}return n}
+const unitPct=(sub,i)=>pct(SECTIONS.filter((_,j)=>S.units[sub+i+'-'+j]).length,SECTIONS.length);
+const chapterDone=(sub,i)=>sub==='Physics'?unitPct(sub,i)===100:!!S.units[sub+i];
+const subPct=sub=>sub==='Physics'?Math.round(UNITS.Physics.reduce((a,_,i)=>a+unitPct(sub,i),0)/11):pct(UNITS[sub].filter((_,i)=>chapterDone(sub,i)).length,UNITS[sub].length);
+
+let tt;
+function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(tt);tt=setTimeout(()=>t.style.display='none',5000)}
+function celebrate(m){toast(m);for(let i=0;i<40;i++){const c=document.createElement('i');c.className='conf';c.style.cssText=`left:${Math.random()*100}vw;background:${['#2563eb','#7c3aed','#f59e0b','#16a34a'][i%4]};animation-delay:${Math.random()*.6}s`;document.body.appendChild(c);setTimeout(()=>c.remove(),3200)}}
+let ac;
+function unlockAudio(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}}
+function beep(){if(!S.settings.sound)return;unlockAudio();if(!ac)return;[0,.35,.7,1.05].forEach((d,i)=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=i%2?660:880;o.connect(g);g.connect(ac.destination);const t=ac.currentTime+d;g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(.4,t+.03);g.gain.exponentialRampToValueAtTime(.001,t+.3);o.start(t);o.stop(t+.32)})}
+let swReg=null;
+function notify(title,body){toast(title+' — '+body);if(navigator.vibrate)try{navigator.vibrate([200,100,200])}catch(e){}try{if(window.Notification&&Notification.permission==='granted'){if(swReg)swReg.showNotification(title,{body,icon:'icon-192.png'});else new Notification(title,{body})}}catch(e){}}
+async function askNotify(){if(!window.Notification){toast('This browser does not support notifications. Use the calendar reminders.');return}let p='denied';try{p=await Notification.requestPermission()}catch(e){}toast(p==='granted'?'Notifications are on.':'Notifications are blocked here. In-app alerts and sound still work; use calendar reminders.');render()}
+let lock=null;
+async function wake(on){try{if(on&&navigator.wakeLock&&!lock){lock=await navigator.wakeLock.request('screen');lock.addEventListener('release',()=>lock=null)}else if(!on&&lock){await lock.release();lock=null}}catch(e){}}
+
+/* timer */
+const T=()=>S.timer;
+const dur=p=>Math.round(S.settings[p]*60);
+const PH={focus:'Study session',short:'Short break',long:'Long break'};
+const left=()=>T().running?Math.max(0,Math.ceil((T().endAt-Date.now())/1000)):T().left;
+function setPhase(p){Object.assign(T(),{phase:p,running:false,total:dur(p),left:dur(p),endAt:0,credited:0})}
+function credit(done){const t=T();if(t.phase!=='focus')return;const sec=t.total-left()-t.credited;if(sec<1&&!done)return;if(!done&&sec<60)return;S.logs.push({ts:Date.now(),date:dk(new Date(Math.min(Date.now(),t.endAt||Date.now()))),subject:t.subject,sec,done});t.credited+=sec}
+function start(skip){unlockAudio();const t=T();if(t.running)return;if(t.phase==='focus'&&t.left===t.total&&!skip&&Date.now()-S.routine.at>90*60000){routine();return}t.running=true;t.endAt=Date.now()+t.left*1000;save();wake(true);render()}
+function pause(){const t=T();if(!t.running)return;t.left=left();t.running=false;save();wake(false);render()}
+function reset(){credit(false);setPhase(T().phase);wake(false);save();render()}
+function finish(){const t=T(),away=Date.now()-t.endAt>90000;t.left=0;const was=t.phase;credit(true);t.running=false;wake(false);
+ if(was==='focus'){t.cycle++;const long=t.cycle%S.settings.every===0;setPhase(long?'long':'short');S.reward=1;beep();notify('Session complete',`Well done. Take a ${long?'long':'short'} break.`);celebrate(`🎉 Session complete. ${long?'Long':'Short'} break suggested.`);if(secOn(dk())>=S.settings.goal*60)setTimeout(()=>celebrate('🏆 Daily goal reached!'),2500)}
+ else{setPhase('focus');beep();notify('Break over','Ready for the next 25 minutes?')}
+ save();render();if(away)toast('A timer finished while you were away. It has been recorded.')}
+
+function routine(){const r=S.routine;if(r.date!==dk()){r.date=dk();r.ticks=[];r.target=''}r.ticks=r.ticks||[];let n=300;const d=$('#dlg');
+ d.innerHTML=`<h2>Get ready: 5-minute routine</h2><p class="mut">Time left <b id="rt">5:00</b>. Tick each step.</p>${ROUTINE.map((x,i)=>`<label class="check"><input type="checkbox" data-rt="${i}" ${r.ticks[i]?'checked':''}>${x}</label>`).join('')}<input id="target" maxlength="140" placeholder="My target, e.g. derive Gauss's law once" value="${esc(r.target)}"><div class="row" style="margin-top:12px"><button class="pri" data-a="rgo">Start studying</button><button data-a="rskip">Skip for now</button><button data-a="close">Cancel</button></div>`;
+ d.showModal();clearInterval(routine.i);routine.i=setInterval(()=>{n=Math.max(0,n-1);const e=$('#rt');if(!e||!d.open)return clearInterval(routine.i);e.textContent=Math.floor(n/60)+':'+pad(n%60)},1000)}
+
+/* calendar + reminders */
+const stamp=(date,time,add=0)=>{const d=new Date(date+'T'+time);d.setMinutes(d.getMinutes()+add);return d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+'T'+pad(d.getHours())+pad(d.getMinutes())+'00'};
+const gcal=(title,date,time,min,daily)=>'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(title)+'&dates='+stamp(date,time)+'/'+stamp(date,time,min||25)+(daily?'&recur=RRULE:FREQ%3DDAILY':'');
+const framed=(()=>{try{return window.self!==window.top}catch(e){return true}})();
+function download(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+function ics(){const ev=S.tasks.filter(t=>!t.done&&t.time&&t.date>=dk()&&t.subject!=='Break');if(!ev.length)return toast('Add upcoming tasks with a start time first.');
+ const e=s=>s.replace(/[\\;,]/g,'\\$&').replace(/\n/g,' ');
+ download('study-reminders.ics',['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Smart Study Companion//EN',...ev.flatMap(t=>['BEGIN:VEVENT','UID:'+t.id+'@ssc','DTSTAMP:'+new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z','DTSTART:'+stamp(t.date,t.time),'DTEND:'+stamp(t.date,t.time,t.min),'SUMMARY:'+e(t.title),'BEGIN:VALARM','TRIGGER:-PT5M','ACTION:DISPLAY','DESCRIPTION:'+e(t.title),'END:VALARM','END:VEVENT']),'END:VCALENDAR'].join('\r\n'),'text/calendar')}
+function reminders(){if(!S.settings.remind)return;const now=Date.now(),today=dk();S.tasks.forEach(t=>{if(t.done)return;if(t.time&&t.date===today){const d=now-new Date(t.date+'T'+t.time).getTime(),k=t.id+t.date+t.time;if(d>=0&&d<10*60000&&!S.notified[k]){S.notified[k]=1;save();beep();notify(t.subject==='Break'?'Break time':'Time to study',t.title)}}
+ if(t.deadline&&t.deadline===today){const k=t.id+'due'+today;if(!S.notified[k]){S.notified[k]=1;save();notify('Due today',t.title)}}})}
+
+/* views */
+const sorted=a=>[...a].sort((x,y)=>(x.date+(x.time||'99')).localeCompare(y.date+(y.time||'99')));
+function taskRow(t){const school=t.time&&t.time>=S.settings.schoolStart&&t.time<S.settings.schoolEnd&&new Date(t.date+'T12:00').getDay()%6!==0;
+ return `<div class="item ${t.done?'done':''}"><input type="checkbox" data-task="${t.id}" ${t.done?'checked':''} aria-label="Completed"><div class="grow"><b>${esc(t.title)}</b><div class="mut">${t.date===dk()?'Today':nice(t.date)}${t.time?' · '+t.time:''} · ${t.min} min${t.subject&&t.subject!=='Break'?' · '+t.subject:''}${t.deadline?' · due '+nice(t.deadline):''}${school?' · ⚠️ during school hours':''}</div>${t.done?'':`<div class="row">${t.subject!=='Break'?`<button class="sm pri" data-a="study" data-id="${t.id}">Start</button>`:''}<button class="sm" data-a="edit" data-id="${t.id}">Edit</button><button class="sm" data-a="tomorrow" data-id="${t.id}">Tomorrow</button>${t.time?`<a class="btn sm" target="_blank" rel="noopener" href="${gcal(t.title,t.date,t.time,t.min)}">🔔 Calendar</a>`:''}</div>`}</div><button class="sm" data-a="del" data-id="${t.id}" aria-label="Delete">✕</button></div>`}
+const V={};
+V.home=()=>{const h=new Date().getHours(),g=h<12?'Good morning':h<17?'Good afternoon':'Good evening',k=dk(),sec=secOn(k),p=pct(sec,S.settings.goal*60),today=sorted(S.tasks.filter(t=>t.date===k&&t.subject!=='Break')),up=sorted(S.tasks.filter(t=>!t.done&&t.date>k&&t.subject!=='Break')).slice(0,5),late=S.tasks.filter(t=>!t.done&&t.date<k).length,days=S.settings.exam?Math.ceil((new Date(S.settings.exam+'T00:00')-new Date(k+'T00:00'))/864e5):null;
+ return `<div class="card hero"><h1>${g}${S.settings.name?', '+esc(S.settings.name):''} 👋</h1><p id="now"></p><p>“${QUOTES[Math.floor(new Date(k+'T12:00')/864e5)%QUOTES.length]}”</p>${days>=0&&days!==null?`<p><b>${days} days</b> to your public exam.</p>`:''}<div class="row"><a class="btn" style="color:#171a2b;background:#fff" href="#timer">▶ Start 25 minutes</a></div></div>
+<div class="card"><div class="between"><h2>Daily goal</h2><b>${p}%</b></div>${bar(p)}<p class="mut">${fmt(sec)} of ${fmt(S.settings.goal*60)}${S.routine.date===k&&S.routine.target?' · Target: '+esc(S.routine.target):''}</p></div>
+<div class="stats"><div><b>${fmt(sec)}</b><span>Studied today</span></div><div><b>${fmt(S.logs.reduce((a,l)=>a+l.sec,0))}</b><span>Total study time</span></div><div><b>${sessions(k)} / ${sessions()}</b><span>Sessions today / total</span></div><div><b>🔥 ${streak()}</b><span>Day streak</span></div><div><b>${pct(today.filter(t=>t.done).length,today.length)}%</b><span>Today's tasks done</span></div></div>
+${late?`<div class="card note">${late} task(s) from earlier days are waiting. No problem. <button class="sm pri" data-a="carry">Move them to today</button></div>`:''}
+<div class="grid"><div class="card"><h2>Today's targets</h2>${today.map(taskRow).join('')||`<p class="mut">Nothing planned yet.</p><button class="pri" data-a="template">Load suggested day</button>`}</div>
+<div class="card"><h2>Subject progress</h2>${SUBJECTS.map(s=>`<div class="between"><span>${s}${s==='Physics'?' ⭐':''}</span><b>${subPct(s)}%</b></div>${bar(subPct(s))}`).join('')}</div>
+<div class="card"><h2>Upcoming tasks</h2>${up.map(taskRow).join('')||'<p class="mut">No upcoming tasks. Add some in the planner.</p>'}</div></div>`};
+
+let editing=null,day=dk();
+V.planner=()=>{const e=S.tasks.find(t=>t.id===editing)||{title:'',subject:'Physics',date:day,time:'',min:25,deadline:''},list=sorted(S.tasks.filter(t=>t.date===day)),late=sorted(S.tasks.filter(t=>!t.done&&t.date<dk()));
+ return `<h1>Study Planner</h1><div class="card"><h2>${editing?'Edit task':'Add a task'}</h2><form id="tf" class="form"><label class="f">Task<input name="title" required maxlength="100" value="${esc(e.title)}" placeholder="e.g. Unit 1 two-mark questions"></label><label class="f">Subject<select name="subject">${opts([...SUBJECTS,'Break','Other'],e.subject)}</select></label><label class="f">Date<input type="date" name="date" required value="${e.date}"></label><label class="f">Start time<input type="time" name="time" value="${e.time}"></label><label class="f">Minutes<input type="number" name="min" min="1" max="240" required value="${e.min}"></label><label class="f">Deadline<input type="date" name="deadline" value="${e.deadline||''}"></label><button class="pri">${editing?'Save changes':'Add task'}</button>${editing?'<button type="button" data-a="cancel">Cancel</button>':''}</form></div>
+<div class="card"><div class="row"><button class="sm" data-a="day" data-n="-1">◀</button><input type="date" id="day" value="${day}" style="width:auto"><button class="sm" data-a="day" data-n="1">▶</button></div><h2 style="margin-top:12px">${day===dk()?'Today':nice(day)}</h2>${list.map(taskRow).join('')||'<p class="mut">No tasks on this day.</p>'}<div class="row" style="margin-top:12px"><label class="f">Start at<input type="time" id="pstart" value="${S.settings.start}"></label><button class="pri" data-a="template">Load suggested day</button></div></div>
+${late.length?`<div class="card"><h2>Waiting to be rescheduled</h2><button class="sm pri" data-a="carry">Move all to today</button>${late.map(taskRow).join('')}</div>`:''}
+<div class="card"><h2>Reminders</h2><p>In-app alerts ring at each start time while this app is open. For reminders when it is closed, add them to your phone's calendar.</p><div class="row"><button data-a="notify">Allow notifications</button><a class="btn" target="_blank" rel="noopener" href="${gcal('Study time: start with 25 minutes',dk(),S.settings.start,25,true)}">🔔 Daily reminder at ${S.settings.start}</a>${framed?'':'<button data-a="ics">Export all to calendar (.ics)</button>'}</div></div>
+<h2>Smart study methods</h2><div class="grid">${METHODS.map((m,i)=>{const a=S.methods[i]||[],t=a.includes(dk());return `<div class="card"><h2>${i+1}. ${m[0]}</h2><p>${m[1]}</p><label class="check"><input type="checkbox" data-method="${i}" ${t?'checked':''}>Done today</label><p class="mut">Completed on ${a.length} day(s)</p>${i===4?`<button data-a="reward">${S.reward===2?'Reward running: <span id="rw"></span>':'Start 10-minute reward'}</button>`:''}</div>`}).join('')}</div>`};
+
+V.timer=()=>{const t=T(),s=S.settings;return `<h1>Focus Timer</h1><div class="card ring"><div class="row">${Object.keys(PH).map(p=>`<button class="sm ${t.phase===p?'pri':''}" data-a="phase" data-p="${p}">${PH[p]}</button>`).join('')}</div><div id="clockface"></div><div id="tbar"></div><p class="mut">${t.phase==='focus'?`Session ${t.cycle%s.every+1} of ${s.every} before a long break`:'Stand up, drink water, rest your eyes. No scrolling.'}</p>${S.routine.date===dk()&&S.routine.target?`<p class="note">🎯 ${esc(S.routine.target)}</p>`:''}<div class="row">${t.running?'<button class="pri" data-a="pause">⏸ Pause</button>':`<button class="pri" data-a="start">▶ ${t.left<t.total?'Resume':'Start'}</button>`}<button data-a="reset">↺ Reset</button>${t.phase!=='focus'?'<button data-a="phase" data-p="focus">Skip break</button>':''}<a class="btn" href="#distraction">I got distracted</a></div></div>
+<div class="grid"><div class="card"><h2>Studying now</h2><select id="subj">${opts(SUBJECTS,t.subject)}</select><p>Today: <b>${sessions(dk())}</b> sessions, <b>${fmt(secOn(dk()))}</b></p><p>All time: <b>${sessions()}</b> sessions</p><div class="row"><button class="sm" data-a="routine">Open preparation checklist</button><button class="sm" data-a="notify">Allow notifications</button></div><p class="mut">Keep this screen open. A closed phone app may not ring.</p></div>
+<div class="card"><h2>Durations (minutes)</h2><div class="form">${[['focus','Study',1,90],['short','Short break',1,30],['long','Long break',1,45],['every','Sessions before long break',2,8]].map(x=>`<label class="f">${x[1]}<input type="number" data-set="${x[0]}" min="${x[2]}" max="${x[3]}" value="${s[x[0]]}"></label>`).join('')}</div></div></div>`};
+
+const open=new Set([0]);
+V.physics=()=>`<h1>Physics Preparation</h1><div class="card"><div class="between"><h2>Whole syllabus</h2><b>${subPct('Physics')}%</b></div>${bar(subPct('Physics'))}<p class="mut">${UNITS.Physics.filter((_,i)=>chapterDone('Physics',i)).length} of 11 units complete. A unit is complete when all 8 sections are ticked.</p></div><div class="card">${UNITS.Physics.map((u,i)=>`<details data-u="${i}" ${open.has(i)?'open':''}><summary>${i+1}. ${u} — ${unitPct('Physics',i)}%</summary>${bar(unitPct('Physics',i))}${SECTIONS.map((x,j)=>`<label class="check"><input type="checkbox" data-unit="Physics${i}-${j}" ${S.units['Physics'+i+'-'+j]?'checked':''}>${x}</label>`).join('')}<button class="sm" data-a="plan" data-i="${i}">Add to today's plan</button></details>`).join('')}</div>
+<div class="grid">${['Chemistry','Mathematics'].map(s=>`<div class="card"><div class="between"><h2>${s} chapters</h2><b>${subPct(s)}%</b></div>${bar(subPct(s))}<details data-u="${s}" ${open.has(s)?'open':''}><summary>Tick completed chapters</summary>${UNITS[s].map((u,i)=>`<label class="check"><input type="checkbox" data-unit="${s}${i}" ${S.units[s+i]?'checked':''}>${i+1}. ${u}</label>`).join('')}</details></div>`).join('')}</div>`;
+
+V.distraction=()=>{const h=[...S.distractions].reverse(),c=CATS.map(x=>[x,h.filter(d=>d.cat===x).length]),max=Math.max(1,...c.map(x=>x[1]));return `<h1>Distraction Manager</h1><div class="note"><b>It happens to everyone. No blame.</b> Don't turn a 2-minute distraction into a 30-minute break.</div>
+<div class="card"><h2>Step 1 and 2: Notice it and write it down</h2><form id="df" class="form"><label class="f">Category<select name="cat">${opts(CATS)}</select></label><label class="f">What was it? (optional)<input name="note" maxlength="140"></label><button class="pri">Log it</button></form><p class="mut">Quick log:</p><div class="row">${CATS.map(x=>`<button class="sm" data-a="quick" data-c="${x}">${x}</button>`).join('')}</div></div>
+<div class="card"><h2>Step 3: Return</h2><label class="f">Last sentence or concept you studied<textarea id="last" rows="2" placeholder="e.g. Electric flux is the number of field lines through an area">${esc(S.last)}</textarea></label><p>Read it once, aloud if you can, then carry on.</p><button class="pri" data-a="back">↩ Return to Study</button></div>
+<div class="grid"><div class="card"><h2>Common categories</h2>${c.map(x=>`<div class="between"><span>${x[0]}</span><b>${x[1]}</b></div>${bar(pct(x[1],max))}`).join('')}</div><div class="card"><h2>History</h2>${h.slice(0,30).map(d=>`<div class="item"><div class="grow"><b>${d.cat}</b><div class="mut">${nice(dk(new Date(d.ts)))} ${new Date(d.ts).toTimeString().slice(0,5)}${d.note?' · '+esc(d.note):''}</div></div><button class="sm" data-a="ddel" data-id="${d.id}" aria-label="Delete">✕</button></div>`).join('')||'<p class="mut">Nothing logged yet.</p>'}</div></div>`};
+
+let cond='';
+V.rest=()=>`<h1>I'm Exhausted</h1><div class="card"><p>How do you feel right now?</p><div class="row">${Object.keys(COND).map(c=>`<button class="${cond===c?'pri':''}" data-a="cond" data-c="${c}">${c}</button>`).join('')}</div>${cond?`<div class="note"><b>${cond}</b><p>${COND[cond][0]}</p>${COND[cond][1]?`<button class="pri" data-a="restt" data-n="${COND[cond][1]}">Start ${COND[cond][1]}-minute rest timer</button>`:''}${cond==='Bored'?'<button class="pri" data-a="switch">Switch subject and open timer</button>':''}</div>`:''}</div><div class="card"><h2>Remember</h2><p>😴 Teenagers need 8–10 hours of sleep.</p><p>💧 Drink enough water.</p><p>⏸ Avoid studying for too long without breaks.</p><p>🌙 Never give up sleep just to add study hours.</p></div>`;
+
+let week=0;
+V.report=()=>{const t=new Date(dk()+'T12:00'),mon=addDays(dk(),-((t.getDay()+6)%7)+week*7),days=[...Array(7)].map((_,i)=>addDays(mon,i)),secs=days.map(secOn),logs=S.logs.filter(l=>days.includes(l.date)),total=secs.reduce((a,b)=>a+b,0),n=week<0?7:(t.getDay()+6)%7+1,avg=Math.round(secs.slice(0,n).reduce((a,s)=>a+pct(s,S.settings.goal*60),0)/n),ds=S.distractions.filter(d=>days.includes(dk(new Date(d.ts)))),cats=CATS.map(c=>[c,ds.filter(d=>d.cat===c).length]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]),max=Math.max(1,...secs),sm=SUBJECTS.map(s=>[s,logs.filter(l=>l.subject===s).reduce((a,l)=>a+l.sec,0)]),tasks=S.tasks.filter(x=>days.includes(x.date)&&x.subject!=='Break'),ses=logs.filter(l=>l.done).length,act=days.filter(active).length,
+ ach=[[ses>=1,'First session of the week'],[ses>=10,'10 focus sessions'],[act>=5,'Studied on 5 days'],[total>=S.settings.weekGoal*60,'Weekly target reached'],[streak()>=7,'7-day streak']];
+ return `<h1>Weekly Report</h1><div class="row" style="margin-bottom:12px"><button class="sm" data-a="week" data-n="-1">◀ Previous</button><b>${nice(mon)} – ${nice(days[6])}</b><button class="sm" data-a="week" data-n="1" ${week>=0?'disabled':''}>Next ▶</button></div>
+<div class="stats"><div><b>${(total/3600).toFixed(1)} h</b><span>Study hours</span></div><div><b>${ses}</b><span>Pomodoro sessions</span></div><div><b>${avg}%</b><span>Average daily productivity</span></div><div><b>${pct(total,S.settings.weekGoal*60)}%</b><span>Weekly target (${S.settings.weekGoal/60} h)</span></div><div><b>${tasks.filter(x=>x.done).length}/${tasks.length}</b><span>Planned tasks done</span></div></div>
+<div class="card"><h2>Minutes studied each day</h2><div class="chart">${days.map((d,i)=>`<div><span>${Math.round(secs[i]/60)}</span><i style="height:${secs[i]/max*80}%"></i>${new Date(d+'T12:00').toLocaleDateString('en',{weekday:'short'})}</div>`).join('')}</div></div>
+<div class="grid"><div class="card"><h2>Subject-wise time</h2>${sm.map(x=>`<div class="between"><span>${x[0]}</span><b>${fmt(x[1])}</b></div>${bar(pct(x[1],total))}`).join('')}</div>
+<div class="card"><h2>Most frequent distractions</h2>${cats.map(x=>`<div class="between"><span>${x[0]}</span><b>${x[1]}</b></div>${bar(pct(x[1],cats[0][1]))}`).join('')||'<p class="mut">None logged this week.</p>'}</div>
+<div class="card"><h2>Weekly achievements</h2>${ach.map(a=>`<p>${a[0]?'🏅':'◻️'} ${a[1]}</p>`).join('')}</div></div>
+<div class="card"><h2>Chapters (to date)</h2>${SUBJECTS.map(s=>{const d=UNITS[s].filter((_,i)=>chapterDone(s,i)),p=UNITS[s].filter((_,i)=>!chapterDone(s,i));return `<details data-u="r${s}" ${open.has('r'+s)?'open':''}><summary>${s}: ${d.length} completed, ${p.length} pending</summary><p><b>Completed:</b> ${d.join(', ')||'none yet'}</p><p><b>Pending:</b> ${p.join(', ')||'none'}</p></details>`}).join('')}</div>`};
+
+V.prefs=()=>{const s=S.settings,f=(k,l,t,x='')=>`<label class="f">${l}<input type="${t}" data-set="${k}" value="${esc(s[k])}" ${x}></label>`;return `<h1>Settings</h1><div class="card"><div class="form">${f('name','Your name','text','maxlength="30"')}${f('goal','Daily goal (minutes)','number','min="10" max="720"')}${f('weekGoal','Weekly target (minutes)','number','min="30" max="4000"')}${f('schoolStart','School starts','time')}${f('schoolEnd','School ends','time')}${f('start','Usual study start','time')}${f('exam','Public exam date (from the official timetable)','date')}</div><label class="check"><input type="checkbox" data-bool="sound" ${s.sound?'checked':''}>Sound alerts</label><label class="check"><input type="checkbox" data-bool="remind" ${s.remind?'checked':''}>Task reminders while the app is open</label><div class="row"><button data-a="theme">Switch light / dark</button><button data-a="notify">Allow notifications</button><button data-a="testalert">Test alert</button></div></div>
+<div class="card"><h2>Backup</h2><p>Data is saved only in this browser. Copy a backup now and then.</p><div class="row"><button data-a="backup">Copy backup</button>${framed?'':'<button data-a="dl">Download backup</button>'}</div><textarea id="bk" rows="4" placeholder="To restore, paste a backup here" style="margin:10px 0"></textarea><div class="row"><button data-a="restore">Restore</button><button data-a="wipe">Erase all data</button></div></div>`};
+
+const page=()=>V[location.hash.slice(1)]?location.hash.slice(1):'home';
+let more=false;
+function theme(){document.documentElement.dataset.theme=S.settings.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}
+function render(){theme();const p=page(),n=$('#nav');n.className=more?'open':'';
+ n.innerHTML='<div class="brand">📘 Study Companion</div>'+PAGES.map(([id,i,l,sh])=>`<a href="#${id}" class="${p===id?'on':''} ${['physics','rest','report','prefs'].includes(id)?'x':''}"><span>${i}</span>${innerWidth<=820?sh:l}</a>`).join('')+'<button id="more" data-a="more"><span>☰</span>More</button>';
+ $('#main').innerHTML=V[p]();tick()}
+function tick(){const n=$('#now');if(n)n.textContent=new Date().toLocaleString('en-IN',{weekday:'long',day:'numeric',month:'long',hour:'numeric',minute:'2-digit',second:'2-digit'});
+ const l=left(),c=$('#clockface');if(c){c.textContent=pad(Math.floor(l/60))+':'+pad(l%60);$('#tbar').innerHTML=bar(pct(T().total-l,T().total))}
+ document.title=T().running?`${pad(Math.floor(l/60))}:${pad(l%60)} ${PH[T().phase]}`:'Smart Study Companion';
+ if(S.reward===2){const r=Math.ceil((S.rewardEnd-Date.now())/1000);if(r<=0){S.reward=0;save();beep();notify('Reward time over','Nice break. Back to your plan.');render()}else{const e=$('#rw');if(e)e.textContent=Math.floor(r/60)+':'+pad(r%60)}}}
+
+function carry(){S.tasks.forEach(t=>{if(!t.done&&t.date<dk())t.date=dk()});save();render()}
+function template(){const d=page()==='planner'?day:dk(),el=$('#pstart');let [h,m]=((el&&el.value)||S.settings.start).split(':').map(Number),at=h*60+m;
+ if(S.tasks.some(t=>t.date===d&&t.tpl))return toast('The suggested plan is already on this day. Edit its tasks instead.');
+ PLAN.forEach(([title,sub,min])=>{S.tasks.push({id:uid(),title,subject:sub||'Break',date:d,time:at<1440?pad(Math.floor(at/60))+':'+pad(at%60):'',min,done:false,deadline:'',tpl:1});at+=min});save();render();if(at>22*60+30)toast('This plan runs late. Start earlier or remove a block so you can sleep.')}
+const task=id=>S.tasks.find(t=>t.id===id);
+function logD(cat,note){S.distractions.push({id:uid(),ts:Date.now(),cat,note});save();render();toast('Logged. Noticing it is the win. Now go back.')}
+let wipeAt=0;
+const A={
+more:()=>{more=!more;render()},close:()=>$('#dlg').close(),
+start:()=>start(),pause,reset,routine,
+rgo:()=>{S.routine.target=$('#target').value.trim();S.routine.at=Date.now();save();$('#dlg').close();location.hash='timer';if(!T().running)start(true);else render()},
+rskip:()=>{S.routine.at=Date.now();save();$('#dlg').close();location.hash='timer';start(true)},
+phase:b=>{credit(false);setPhase(b.dataset.p);wake(false);save();render()},
+notify:askNotify,testalert:()=>{beep();notify('Test alert','This is how reminders look.')},
+study:b=>{const t=task(b.dataset.id);if(!T().running){if(SUBJECTS.includes(t.subject))T().subject=t.subject;if(T().phase!=='focus')setPhase('focus');S.routine.date=dk();S.routine.target=t.title;save()}location.hash='timer'},
+edit:b=>{editing=b.dataset.id;location.hash='planner';render();scrollTo(0,0)},cancel:()=>{editing=null;render()},
+del:b=>{if(b.dataset.sure){S.tasks=S.tasks.filter(t=>t.id!==b.dataset.id);save();render()}else{b.dataset.sure=1;b.textContent='Delete?'}},
+tomorrow:b=>{const t=task(b.dataset.id);t.date=addDays(t.date<dk()?dk():t.date,1);save();render();toast('Moved to '+nice(t.date))},
+carry,template,day:b=>{day=addDays(day,+b.dataset.n);render()},ics,
+reward:()=>{if(S.reward===2)return toast('Reward is running.');if(S.reward!==1)return toast('Finish a session or a task first to unlock your reward.');S.reward=2;S.rewardEnd=Date.now()+600000;save();render()},
+plan:b=>{const i=+b.dataset.i;S.tasks.push({id:uid(),title:`Unit ${i+1}: ${UNITS.Physics[i]}`,subject:'Physics',date:dk(),time:'',min:25,done:false,deadline:''});save();toast('Added to today.')},
+quick:b=>logD(b.dataset.c,''),ddel:b=>{S.distractions=S.distractions.filter(d=>d.id!==b.dataset.id);save();render()},
+back:()=>{S.last=$('#last').value;save();if(T().phase!=='focus'){credit(false);setPhase('focus')}location.hash='timer';if(!T().running&&T().left<T().total)start();toast('Welcome back. '+(S.last?'Re-read: '+S.last:'Just the next few minutes.'))},
+cond:b=>{cond=b.dataset.c;render()},
+restt:b=>{credit(false);wake(false);const s=+b.dataset.n*60;Object.assign(T(),{phase:'long',total:s,left:s,running:true,endAt:Date.now()+s*1000,credited:0});unlockAudio();save();location.hash='timer'},
+switch:()=>{credit(false);setPhase('focus');T().subject=SUBJECTS[(SUBJECTS.indexOf(T().subject)+1)%3];save();location.hash='timer';toast('Switched to '+T().subject)},
+week:b=>{week=Math.min(0,week+ +b.dataset.n);render()},
+theme:()=>{S.settings.theme=document.documentElement.dataset.theme==='dark'?'light':'dark';save();render()},
+backup:async()=>{const v=JSON.stringify(S);$('#bk').value=v;try{await navigator.clipboard.writeText(v);toast('Backup copied. Paste it into a note.')}catch(e){$('#bk').select();toast('Select all the text in the box and copy it.')}},
+dl:()=>download('study-backup-'+dk()+'.json',JSON.stringify(S),'application/json'),
+restore:()=>{try{const d=JSON.parse($('#bk').value);if(!d||!Array.isArray(d.tasks)||!Array.isArray(d.logs)||!Array.isArray(d.distractions)||!d.settings)throw 0;localStorage.setItem(KEY,JSON.stringify(d));load();save();render();toast('Backup restored.')}catch(e){toast('That is not a valid backup.')}},
+wipe:()=>{if(Date.now()-wipeAt<5000){S=clone(DEF);save();render();toast('All data erased.')}else{wipeAt=Date.now();toast('Tap "Erase all data" again within 5 seconds to confirm.')}}};
+
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&A[b.dataset.a]){A[b.dataset.a](b)}else if(e.target.closest('#nav a')&&more){more=false;render()}});
+document.addEventListener('change',e=>{const x=e.target,d=x.dataset;
+ if(d.task){const t=task(d.task);t.done=x.checked;if(x.checked){S.reward=S.reward||1;celebrate('✅ Target completed. You earned a small reward.')}save();render()}
+ else if(d.unit){x.checked?S.units[d.unit]=1:delete S.units[d.unit];save();const m=d.unit.match(/^Physics(\d+)-/);render();if(x.checked&&m&&unitPct('Physics',+m[1])===100)celebrate('🎉 Unit '+(+m[1]+1)+' complete!')}
+ else if(d.method!==undefined){const a=(S.methods[d.method]||[]).filter(k=>k!==dk());if(x.checked)a.push(dk());S.methods[d.method]=a;save();render()}
+ else if(d.rt!==undefined){S.routine.ticks[d.rt]=x.checked;save()}
+ else if(d.bool){S.settings[d.bool]=x.checked;save()}
+ else if(d.set){const k=d.set;if(x.type==='number'){const v=Math.round(+x.value);if(!(v>=+x.min&&v<=+x.max)){x.value=S.settings[k];return toast(`Enter a number from ${x.min} to ${x.max}.`)}S.settings[k]=v;if(k===T().phase&&!T().running&&T().left===T().total)setPhase(k)}else S.settings[k]=x.value||(x.type==='time'?DEF.settings[k]:'');save();render()}
+ else if(x.id==='subj'){credit(false);T().subject=x.value;save();render()}
+ else if(x.id==='day'&&x.value){day=x.value;render()}});
+document.addEventListener('input',e=>{if(e.target.id==='last'){S.last=e.target.value;save()}if(e.target.id==='target'){S.routine.target=e.target.value;save()}});
+document.addEventListener('submit',e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));
+ if(e.target.id==='tf'){f.title=f.title.trim();if(!f.title)return toast('Give the task a name.');f.min=+f.min;if(editing&&task(editing))Object.assign(task(editing),f);else S.tasks.push({id:uid(),done:false,...f});editing=null;day=f.date;save();render()}
+ if(e.target.id==='df')logD(f.cat,f.note.trim())});
+document.addEventListener('toggle',e=>{const u=e.target.dataset&&e.target.dataset.u;if(u===undefined)return;const k=/^\d+$/.test(u)?+u:u;e.target.open?open.add(k):open.delete(k)},true);
+addEventListener('hashchange',()=>{more=false;render();scrollTo(0,0)});
+let lastDay=dk(),lastW=innerWidth<=820;
+addEventListener('resize',()=>{const w=innerWidth<=820;if(w!==lastW){lastW=w;render()}});
+function loop(){if(T().running&&left()<=0)finish();if(dk()!==lastDay){if(day===lastDay)day=dk();lastDay=dk();render()}reminders();tick()}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){loop();if(T().running)wake(true)}});
+addEventListener('storage',e=>{if(e.key===KEY){load();render()}});
+load();render();loop();setInterval(loop,1000);
+if('serviceWorker' in navigator&&!framed&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(r=>swReg=r).catch(()=>{});
+</script>
+</body>
+</html>
